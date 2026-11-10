@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { FichesAPI, getVisiteur } from "../services/api";
 import { ETAT, TYPES_FORFAIT, euros } from "../services/format";
+import ScanRecu from "./ScanRecu";
 
 const LIGNE_VIDE = { date: "", libelle: "", montant: "" };
 
@@ -46,6 +47,12 @@ export default function Detail() {
     if (await action(() => FichesAPI.ajouterLigne(id, ligne))) setLigne(LIGNE_VIDE); // POST /fiches/:id/lignes
   }
 
+  // chapitre 7 — ouvrir un reçu : l'API vérifie les droits puis renvoie un lien signé valable 5 min
+  async function voirRecu(cle) {
+    try { const { url } = await FichesAPI.justificatif(id, cle); window.open(url, "_blank", "noopener"); }
+    catch (err) { setInfo(err.message); }
+  }
+
   if (!fiche) return info ? <div className="banniere-erreur">{info}</div> : <p>Chargement…</p>;
 
   const modifiable = fiche.etat === "CR" && role === "visiteur";
@@ -80,7 +87,10 @@ export default function Detail() {
             <ul className="lignes">
               {fiche.lignesHorsForfait.map((l) => (
                 <li key={l._id}>
-                  <span>{new Date(l.date).toLocaleDateString("fr-FR")} · {l.libelle}</span>
+                  <span>
+                    {new Date(l.date).toLocaleDateString("fr-FR")} · {l.libelle}
+                    {l.justificatif && <> · <a href="#" onClick={(e) => { e.preventDefault(); voirRecu(l.justificatif); }}>reçu</a></>}
+                  </span>
                   <b>{euros(l.montant)}</b>
                 </li>
               ))}
@@ -96,6 +106,9 @@ export default function Detail() {
                 onChange={(e) => setLigne({ ...ligne, montant: e.target.value })} />
               <button>+ Ajouter</button>
             </form>
+          )}
+          {modifiable && (
+            <ScanRecu ficheId={id} onConfirme={(l) => action(() => FichesAPI.ajouterLigne(id, l))} />
           )}
         </section>
       </div>
