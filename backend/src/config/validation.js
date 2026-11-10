@@ -15,21 +15,24 @@ const validateurFiches = {
   },
 };
 
+const creerAvecValidateur = (db) =>
+  db.createCollection("fiches", { validator: validateurFiches, validationLevel: "strict" });
+
+// ⚠ Appelé UNIQUEMENT par seed.js (qui efface de toute façon les fiches).
 async function appliquerValidation(db) {
   const existe = await db.listCollections({ name: "fiches" }).hasNext();
-  if (existe) {
+  if (!existe) return creerAvecValidateur(db); // première fois : on crée avec le validateur
+
+  try {
     // la collection existe : on lui ajoute le validateur (commande du guide 1.8)
-    await db.command({
-      collMod: "fiches",
-      validator: validateurFiches,
-      validationLevel: "strict",
-    });
-  } else {
-    // première fois : on crée la collection directement avec son validateur
-    await db.createCollection("fiches", {
-      validator: validateurFiches,
-      validationLevel: "strict",
-    });
+    await db.command({ collMod: "fiches", validator: validateurFiches, validationLevel: "strict" });
+  } catch (err) {
+    // Un utilisateur Atlas « Read and write to any database » n'a pas toujours le droit collMod
+    // (erreur 13 Unauthorized). Repli : on supprime la collection et on la recrée avec son validateur.
+    if (err.code !== 13) throw err;
+    console.warn("collMod non autorisé pour ce compte : la collection fiches est recréée avec son validateur");
+    await db.dropCollection("fiches");
+    await creerAvecValidateur(db);
   }
 }
 

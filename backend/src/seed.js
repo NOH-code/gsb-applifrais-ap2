@@ -31,6 +31,8 @@ const PERSONNES = [
 async function seed() {
   await connectDB();
   const db = mongoose.connection.db;
+  // attendre que Mongoose ait fini de créer collections et index (sinon il « court » en parallèle)
+  await Promise.all([TypeFrais.init(), Visiteur.init(), Fiche.init()]);
 
   // 2ᵉ barrière (guide 1.8) : le validateur $jsonSchema sur « fiches »
   await appliquerValidation(db);
