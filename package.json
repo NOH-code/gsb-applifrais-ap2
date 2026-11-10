@@ -1,0 +1,16 @@
+{
+  "name": "gsb-applifrais",
+  "version": "1.0.0",
+  "description": "GSB AppliFrais — gestion des frais des visiteurs médicaux (AP2 BTS SIO SLAM)",
+  "scripts": {
+    "dev:api": "npm --prefix backend run dev",
+    "dev:front": "npm --prefix frontend run dev",
+    "dev": "concurrently -n api,web -c green,magenta \"npm:dev:api\" \"npm:dev:front\"",
+    "seed": "npm --prefix backend run seed"
+  },
+  "license": "ISC",
+  "devDependencies": {
+    "concurrently": "^10.0.7"
+  },
+  "private": true
+}
