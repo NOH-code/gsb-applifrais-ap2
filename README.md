@@ -11,6 +11,21 @@ Projet AP2 — BTS SIO SLAM, 2ᵉ année.
 3. `npm run seed` (jeu de test ; ⚠ efface puis recrée les données)
 4. `npm run dev` → http://localhost:5173
 
+### ⚠ Variante sans compte cloud (Docker, hors guide)
+
+Pour tester ou faire une démo de secours (par exemple si le réseau de l'école bloque Atlas) :
+`docker compose up -d` lance une base MongoDB (port 27018) et un stockage compatible S3 (port 9100),
+avec le bucket déjà créé. Dans `backend/.env`, utiliser les valeurs locales indiquées en bas de
+`backend/.env.example`, puis `npm run seed` et `npm run dev`. Le code ne change pas : seul le `.env` change.
+
+## Tests et preuves
+
+- `livrables/preuves/tests-api.txt` : 23 vérifications de l'API sur une vraie base (codes 200/201/400/401/403/409/429).
+- `livrables/preuves/tests-ocr.txt` : OCR d'un ticket + stockage S3 + liens signés.
+- `livrables/preuves/mongosh-livrables-2-1ter-index.txt` : erreurs E11000 / 121, dix requêtes, `explain()` IXSCAN.
+- `livrables/postman/AppliFrais.postman_collection.json` : collection Postman des captures (tests intégrés).
+- `livrables/captures/` : captures du front (parcours de démo complet).
+
 Comptes : `bunisset@gsb.fr` / `gsb123` (visiteur) · `lacombe@gsb.fr` / `gsb123` (comptable).
 Autres visiteurs : `cottet@gsb.fr`, `tusseau@gsb.fr` (même mot de passe).
 

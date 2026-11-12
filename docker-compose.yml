@@ -1,0 +1,35 @@
+# ⚠ Ajout hors guide — une base MongoDB et un stockage compatible S3 EN LOCAL, avec Docker.
+# Pourquoi : faire tourner toute l'appli sans compte cloud (tests, démo de secours si le réseau
+# de l'école bloque Atlas). Le guide, lui, utilise MongoDB Atlas + AWS S3 : c'est la cible finale.
+# On ne change que backend/.env (voir backend/.env.example) : le code est le même.
+#
+#   docker compose up -d     → démarre la base (port 27018) et le S3 local (port 9100)
+#   npm run seed             → remplit la base
+#   npm run dev              → API + front
+#   docker compose down      → arrête tout (ajouter -v pour effacer les données)
+name: applifrais   # nom du projet Docker (évite de se mélanger avec d'autres projets)
+
+services:
+  mongo:
+    image: mongo:7
+    container_name: applifrais-mongo
+    ports: ["127.0.0.1:27018:27017"]   # 127.0.0.1 : accessible depuis ce PC seulement
+    volumes: [mongo-data:/data/db]
+
+  s3:
+    image: chrislusf/seaweedfs
+    container_name: applifrais-s3
+    command: server -s3 -dir=/data
+    ports: ["127.0.0.1:9100:8333"]
+    volumes: [s3-data:/data]
+
+  # crée le bucket des justificatifs une fois le S3 prêt (le bucket reste privé : liens signés)
+  s3-bucket:
+    image: chrislusf/seaweedfs
+    depends_on: [s3]
+    restart: on-failure
+    entrypoint: ["sh", "-c", "sleep 5 && echo 's3.bucket.create -name gsb-applifrais-justificatifs' | weed shell -master=s3:9333"]
+
+volumes:
+  mongo-data:
+  s3-data:
