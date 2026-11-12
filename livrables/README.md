@@ -33,3 +33,43 @@ Légende : ✍ = texte à rédiger (brouillon fourni) · 📸 = capture que **to
 | L | Fiche d'oral | ✍ | [05-oral-git-deploiement.md](05-oral-git-deploiement.md) |
 | 12 bis | Historique Git | 📸 `git log --oneline --graph` | [05-oral-git-deploiement.md](05-oral-git-deploiement.md) |
 | 13 | Appli en ligne (bonus) | à faire | [05-oral-git-deploiement.md](05-oral-git-deploiement.md) |
+
+---
+
+## Déjà fait les 12 et 13/11/2026
+
+L'appli a tourné de bout en bout sur une vraie base MongoDB 7 et un stockage compatible S3, en local
+avec Docker (`docker-compose.yml` à la racine). Les résultats sont réels, rien n'est inventé.
+
+### Captures du front — `captures/`
+
+| Fichier | Livrable |
+|---|---|
+| `01-6a-connexion-erreur.png` | 6a — message rouge « Identifiants invalides » |
+| `02-6b-6c1-mes-fiches-bunisset.png` | 6b (visiteur) + 6c étape 1 |
+| `03-6c2a-doublon-409.png` · `04-6c2b-fiche-juillet-creee.png` | 6c étape 2 (doublon 409, puis création) |
+| `05-6c3-forfait-120km.png` | 6c étape 3 (total 74,40 €) |
+| `06-6c4-hors-forfait-parking.png` | 6c étape 4 (total 82,40 €) |
+| `07-7-ocr-proposition.png` · `08-7-ocr-frais-confirme.png` | chapitre 7 — OCR : proposition (22 €, 12/06/2026, confiance 93 %) puis confirmation |
+| `09-6c5-fiche-cloturee.png` | 6c étape 5 |
+| `10-6b-6c6-toutes-les-fiches-lacombe.png` | 6b (comptable) + 6c étape 6 |
+| `11-6c7a-detail-comptable.png` · `12-6c7b-fiche-validee.png` | 6c étape 7 |
+| `13-7-recu-lien-signe.png` | chapitre 7 — le reçu ouvert par le comptable via un lien signé (5 min) |
+| `14-404-page-inconnue.png` | écran NotFound |
+| `15-6bis-addition.png` · `16-6ter-saisie-112.png` | 6 bis (12 + 30 = 42) · 6 ter (100 km + 2 repas = 112,00 €) |
+
+### Preuves texte — `preuves/`
+
+- `tests-api.txt` : 23 vérifications de l'API (2 bis, 4 ter, 6, 10 bis, stats…) — **23 OK**.
+- `tests-ocr.txt` : OCR + S3 + lien signé (propriétaire 200, comptable 200, autre visiteur 403).
+- `mongosh-livrables-2-1ter-index.txt` : Livrable 2 (E11000, code 121), Livrable 1 ter (10 requêtes), `explain()`.
+
+### Postman — `postman/AppliFrais.postman_collection.json`
+
+Importe-la dans Postman (File → Import), lance l'API, et envoie les requêtes **dans l'ordre** : jetons et
+id se rangent tout seuls, chaque requête a ses tests verts. Ça couvre 2 bis, 4 ter, 5 bis, 6 (a) et (b),
+10 bis (4 attaques) et les stats. Vérifiée avec Newman : 11/11 tests OK.
+
+### Exemple de reçu — `exemples/ticket-restaurant.png`
+
+Ticket fictif (TOTAL TTC 22,00 · 12/06/2026) pour tester l'écran « Scanner un reçu ».

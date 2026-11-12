@@ -1,0 +1,28 @@
+# Tests de l'API sur une vraie base MongoDB 7 — 12/11/2026 13:50
+# Jeu de test : npm run seed, API fraîchement démarrée · requêtes fetch (Node 22)
+
+OK  GET /api/health → 200  →  {"status":"ok"}
+OK  login Bunisset → 200 + token  →  200
+OK  GET /fiches (Bunisset) → 2 fiches  →  2026-06=74.3 · 2026-05=333.5
+OK  GET /fiches (Lacombe) → 4 fiches avec visiteur.nom  →  Bunisset 2026-06 CR · Cottet 2026-05 CR · Bunisset 2026-05 CL · Tusseau 2026-04 VA
+OK  GET fiche de Cottet en tant que Bunisset → 403  →  {"error":"Accès refusé"}
+OK  GET /stats/par-type (Lacombe) → Repas 200 · KM 186 · Étape 110  →  [{"_id":"Repas restaurant","total":200},{"_id":"Frais kilométrique","total":186},{"_id":"Forfait étape","total":110}]
+OK  GET /stats/par-type (Bunisset) → 403
+OK  PUT valider en tant que visiteur → 403
+OK  PUT valider (Lacombe) → 200, état VA  →  VA
+OK  PUT valider une 2e fois → 409  →  {"error":"Seule une fiche clôturée peut être validée"}
+OK  POST /fiches 2026-06 (doublon) → 409  →  {"error":"Doublon : une fiche existe déjà pour ce mois"}
+OK  POST /fiches 2026-07 → 201  →  201 etat=CR
+OK  PUT forfait KM 120 → 200, total 74,4  →  200 total=74.4
+OK  POST ligne Parking 8 € → 201, total 82,4  →  201 total=82.4
+OK  POST ligne sur la fiche d'un autre (Cottet) → 403
+OK  PUT cloturer → 200, état CL  →  CL
+OK  PUT cloturer une 2e fois → 409
+OK  POST ligne sur une fiche clôturée → 409  →  409
+OK  login injection NoSQL {$gt:""} → 400
+OK  GET /fiches sans jeton → 401
+OK  GET /fiches jeton falsifié → 401
+OK  brute force : 4 × 401 puis 429 (5 échecs cumulés en 15 min, injection comprise)  →  401,401,401,401,429,429
+OK  même le BON mot de passe est refusé pendant le blocage → 429  →  {"error":"Trop de tentatives, réessaie dans 15 minutes"}
+
+23 OK · 0 KO

@@ -1,0 +1,10 @@
+# Test OCR + stockage S3 (compatible S3 local) — 12/11/2026 13:51
+# Image : livrables/exemples/ticket-restaurant.png (ticket fictif : TOTAL TTC 22,00 · 12/06/2026)
+
+analyse 200 741 ms {"proposition":{"montant":22,"date":"2026-06-12","justificatif":"justificatifs/1b85575a-6d25-472b-b779-4d10334f18bf.png"},"confiance":93}
+ligne 201 total 96.3
+justificatif Bunisset 200 GET lien → 200 image/png 30146 o
+justificatif Lacombe 200 GET lien → 200 image/png 30146 o
+justificatif Cottet 403 {"error":"Accès refusé"}
+clé absente de la fiche 404
+fichier texte 400 {"error":"Format refusé : JPEG, PNG ou WebP uniquement"}

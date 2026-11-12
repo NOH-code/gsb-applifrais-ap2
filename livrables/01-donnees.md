@@ -34,6 +34,14 @@ Erreurs attendues (note les messages **exacts** que tu obtiens) :
 2. `Document failed validation` (code **121**) → c'est le **validateur `$jsonSchema`** posé sur la
    collection (`backend/src/config/validation.js`) : `etat` doit appartenir à CR/CL/VA/MP/RB.
 
+✅ **Résultat réel** (rejoué le 12/11/2026, voir `preuves/mongosh-livrables-2-1ter-index.txt`) :
+```
+MongoServerError code 11000 : E11000 duplicate key error collection: gsb_applifrais.fiches
+  index: visiteur_1_mois_1 dup key: { visiteur: ObjectId('…'), mois: "2026-06" }
+MongoServerError code 121 : Document failed validation
+  → propertyName: 'etat', operatorName: 'enum', reason: 'value was not found in enum', consideredValue: 'ZZ'
+```
+
 Phrase type : « La 1ʳᵉ insertion est bloquée par l'index unique, la 2ᵉ par le validateur `$jsonSchema` :
 deux barrières dans la base elle-même, qui tiennent même quand on contourne l'API. »
 
@@ -108,5 +116,21 @@ db.fiches.updateOne({ visiteur: c, mois: "2026-05" }, { $set: { etat: "CL" } })
 // bonus (chapitre 5) — prouver que l'index sert
 db.fiches.find({ etat: "CL" }).explain("executionStats").queryPlanner.winningPlan
 ```
+
+✅ **Résultats réels** (juste après `npm run seed`, détail dans `preuves/mongosh-livrables-2-1ter-index.txt`) :
+
+| # | Résultat |
+|---|---|
+| 1 | 1 fiche : Bunisset 2026-05 (CL) |
+| 2 | 2 fiches : 2026-05 (CL) et 2026-04 (VA, Tusseau) |
+| 3 | 1 fiche : 2026-05 de Bunisset (« Train Paris » 23,50 €) |
+| 4 | 4 lignes `{ mois, etat }` sans `_id` |
+| 5 | 2026-06, 2026-05, 2026-05 |
+| 6 | 2 |
+| 7 | 2 fiches : 2026-05 (CL) et 2026-04 (VA) |
+| 8 | 4 |
+| 9 | `matchedCount: 1, modifiedCount: 1` |
+| 10 | `matchedCount: 1, modifiedCount: 1` |
+| bonus | `FETCH` ← `IXSCAN` sur `etat_1` : 2 clés examinées, 2 documents lus, 2 renvoyés. Sur `mois` seul (pas d'index) : `COLLSCAN`, 4 documents lus. |
 
 ⚠ Les requêtes 9 et 10 modifient la base : relance `npm run seed` ensuite pour revenir au jeu de test.

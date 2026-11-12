@@ -1,0 +1,220 @@
+// Résultats réels — mongosh (MongoDB 7, base gsb_applifrais), juste après npm run seed — 12/11/2026 13:50
+// Script joué : voir livrables/01-donnees.md (Livrables 2 et 1 ter + explain)
+
+===== Livrable 2 — casser la règle exprès =====
+
+// 1) 2e fiche Bunisset 2026-06
+MongoServerError code 11000 : E11000 duplicate key error collection: gsb_applifrais.fiches index: visiteur_1_mois_1 dup key: { visiteur: ObjectId('6af5b5fd7e01f01e909f1108'), mois: "2026-06" }
+
+// 2) état ZZ
+MongoServerError code 121 : Document failed validation
+[
+  {
+    operatorName: 'properties',
+    propertiesNotSatisfied: [
+      {
+        propertyName: 'etat',
+        details: [
+          {
+            operatorName: 'enum',
+            specifiedAs: {
+              enum: [
+                'CR',
+                'CL',
+                'VA',
+                'MP',
+                'RB'
+              ]
+            },
+            reason: 'value was not found in enum',
+            consideredValue: 'ZZ'
+          }
+        ]
+      }
+    ]
+  }
+]
+
+===== Livrable 1 ter — dix requêtes =====
+
+// 1. fiches clôturées
+[
+  {
+    _id: ObjectId('6af5b5fd7e01f01e909f110e'),
+    mois: '2026-05',
+    etat: 'CL'
+  }
+]
+
+// 2. $in CL ou VA
+[
+  {
+    _id: ObjectId('6af5b5fd7e01f01e909f110e'),
+    mois: '2026-05',
+    etat: 'CL'
+  },
+  {
+    _id: ObjectId('6af5b5fd7e01f01e909f1111'),
+    mois: '2026-04',
+    etat: 'VA'
+  }
+]
+
+// 3. $gt hors forfait > 20 €
+[
+  {
+    _id: ObjectId('6af5b5fd7e01f01e909f110e'),
+    mois: '2026-05',
+    lignesHorsForfait: [
+      {
+        libelle: 'Train Paris',
+        montant: 23.5
+      }
+    ]
+  }
+]
+
+// 4. projection mois + état
+[
+  {
+    mois: '2026-05',
+    etat: 'CL'
+  },
+  {
+    mois: '2026-05',
+    etat: 'CR'
+  },
+  {
+    mois: '2026-06',
+    etat: 'CR'
+  },
+  {
+    mois: '2026-04',
+    etat: 'VA'
+  }
+]
+
+// 5. tri + limite 3
+[
+  {
+    _id: ObjectId('6af5b5fd7e01f01e909f110c'),
+    mois: '2026-06',
+    etat: 'CR'
+  },
+  {
+    _id: ObjectId('6af5b5fd7e01f01e909f110e'),
+    mois: '2026-05',
+    etat: 'CL'
+  },
+  {
+    _id: ObjectId('6af5b5fd7e01f01e909f1110'),
+    mois: '2026-05',
+    etat: 'CR'
+  }
+]
+
+// 6. countDocuments CR
+2
+
+// 7. $ne CR
+[
+  {
+    _id: ObjectId('6af5b5fd7e01f01e909f110e'),
+    mois: '2026-05',
+    etat: 'CL'
+  },
+  {
+    _id: ObjectId('6af5b5fd7e01f01e909f1111'),
+    mois: '2026-04',
+    etat: 'VA'
+  }
+]
+
+// 8. $regex 2026 (count)
+4
+
+// 9. $push Taxi 18 € sur juin Bunisset
+{
+  acknowledged: true,
+  insertedId: null,
+  matchedCount: 1,
+  modifiedCount: 1,
+  upsertedCount: 0
+}
+
+// 10. $set Cottet 2026-05 → CL
+{
+  acknowledged: true,
+  insertedId: null,
+  matchedCount: 1,
+  modifiedCount: 1,
+  upsertedCount: 0
+}
+
+===== Index (chapitre 5) =====
+
+// db.fiches.getIndexes()
+[
+  {
+    name: '_id_',
+    key: {
+      _id: 1
+    },
+    unique: false
+  },
+  {
+    name: 'visiteur_1_mois_1',
+    key: {
+      visiteur: 1,
+      mois: 1
+    },
+    unique: true
+  },
+  {
+    name: 'etat_1',
+    key: {
+      etat: 1
+    },
+    unique: false
+  }
+]
+
+// explain winningPlan
+{
+  stage: 'FETCH',
+  inputStage: {
+    stage: 'IXSCAN',
+    keyPattern: {
+      etat: 1
+    },
+    indexName: 'etat_1',
+    isMultiKey: false,
+    multiKeyPaths: {
+      etat: []
+    },
+    isUnique: false,
+    isSparse: false,
+    isPartial: false,
+    indexVersion: 2,
+    direction: 'forward',
+    indexBounds: {
+      etat: [
+        '["CL", "CL"]'
+      ]
+    }
+  }
+}
+
+// executionStats
+{
+  nReturned: 2,
+  totalKeysExamined: 2,
+  totalDocsExamined: 2
+}
+
+// comparaison sans index sur mois → stage
+{
+  stage: 'COLLSCAN',
+  inputStage: undefined,
+  totalDocsExamined: 4
+}
