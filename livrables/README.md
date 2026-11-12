@@ -56,6 +56,7 @@ avec Docker (`docker-compose.yml` à la racine). Les résultats sont réels, rie
 | `11-6c7a-detail-comptable.png` · `12-6c7b-fiche-validee.png` | 6c étape 7 |
 | `13-7-recu-lien-signe.png` | chapitre 7 — le reçu ouvert par le comptable via un lien signé (5 min) |
 | `14-404-page-inconnue.png` | écran NotFound |
+| `17-12bis-git-log-graph.png` | 12 bis — `git log --oneline --graph` (à refaire à la fin, après les derniers commits) |
 | `15-6bis-addition.png` · `16-6ter-saisie-112.png` | 6 bis (12 + 30 = 42) · 6 ter (100 km + 2 repas = 112,00 €) |
 
 ### Preuves texte — `preuves/`
