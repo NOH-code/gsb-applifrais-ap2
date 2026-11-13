@@ -27,9 +27,11 @@ async function appliquerValidation(db) {
     // la collection existe : on lui ajoute le validateur (commande du guide 1.8)
     await db.command({ collMod: "fiches", validator: validateurFiches, validationLevel: "strict" });
   } catch (err) {
-    // Un utilisateur Atlas « Read and write to any database » n'a pas toujours le droit collMod
-    // (erreur 13 Unauthorized). Repli : on supprime la collection et on la recrée avec son validateur.
-    if (err.code !== 13) throw err;
+    // Un utilisateur Atlas « Read and write to any database » n'a pas le droit collMod :
+    // MongoDB répond 13 (Unauthorized), Atlas répond 8000 (AtlasError, « user is not allowed
+    // to do action [collMod] »). Repli : on supprime la collection et on la recrée avec son validateur.
+    const refuse = err.code === 13 || (err.code === 8000 && /collMod/.test(err.message));
+    if (!refuse) throw err;
     console.warn("collMod non autorisé pour ce compte : la collection fiches est recréée avec son validateur");
     await db.dropCollection("fiches");
     await creerAvecValidateur(db);

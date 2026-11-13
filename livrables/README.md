@@ -38,8 +38,9 @@ Légende : ✍ = texte à rédiger (brouillon fourni) · 📸 = capture que **to
 
 ## Déjà fait les 12 et 13/11/2026
 
-L'appli a tourné de bout en bout sur une vraie base MongoDB 7 et un stockage compatible S3, en local
-avec Docker (`docker-compose.yml` à la racine). Les résultats sont réels, rien n'est inventé.
+L'appli a tourné de bout en bout sur **MongoDB Atlas** (13/11/2026) et, avant, sur une base MongoDB 7 locale
+(Docker, `docker-compose.yml`). Les reçus vont dans un stockage compatible S3 local. Les captures du dossier
+`captures/` (01 à 14) ont été refaites sur Atlas. Les résultats sont réels, rien n'est inventé.
 
 ### Captures du front — `captures/`
 
@@ -61,6 +62,7 @@ avec Docker (`docker-compose.yml` à la racine). Les résultats sont réels, rie
 
 ### Preuves texte — `preuves/`
 
+- `tests-api-atlas.txt` / `tests-ocr-atlas.txt` : les mêmes tests rejoués sur **Atlas** — 23 OK, OCR OK.
 - `tests-api.txt` : 23 vérifications de l'API (2 bis, 4 ter, 6, 10 bis, stats…) — **23 OK**.
 - `tests-ocr.txt` : OCR + S3 + lien signé (propriétaire 200, comptable 200, autre visiteur 403).
 - `mongosh-livrables-2-1ter-index.txt` : Livrable 2 (E11000, code 121), Livrable 1 ter (10 requêtes), `explain()`.
