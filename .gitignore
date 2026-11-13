@@ -8,6 +8,8 @@ frontend/dist/
 # le guide PDF n'a rien à faire dans le dépôt
 AppliFrais-le-guide*.pdf
 
-
 # modèle OCR téléchargé par tesseract.js au 1er scan (≈ 1 à 15 Mo, recréé automatiquement)
 *.traineddata
+# notes de suivi et pages de travail : gardées en local
+project-memory/
+livrables/*.html
