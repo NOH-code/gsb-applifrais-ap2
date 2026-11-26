@@ -1,147 +1,532 @@
 {
   "info": {
     "name": "GSB AppliFrais — captures des livrables",
-    "description": "⚠ Ajout hors guide (fourni pour gagner du temps). Importer dans Postman (File → Import), lancer l'API (npm run dev à la racine, après npm run seed), puis envoyer les requêtes DANS L'ORDRE : les jetons et les id de fiches sont rangés tout seuls dans les variables de la collection. Chaque requête a des tests (onglet Test Results) qui deviennent verts si le résultat est celui attendu. La requête 11 (brute force) est à envoyer 6 fois, en dernier ; relancer ensuite l'API. Attention : la requête 09 (injection, 400) compte déjà comme 1 échec pour le limiteur, donc après elle on voit 4 × 401 puis 429 (5 échecs en 15 min). Pour obtenir exactement 5 × 401 puis 429 comme au guide, relance l'API juste avant la requête 11.",
+    "description": "⚠ Ajout hors guide (fourni pour gagner du temps). Importer dans Postman (File → Import), lancer l'API (npm run dev à la racine, après npm run seed), puis envoyer les requêtes DANS L'ORDRE : les jetons et les id de fiches sont rangés tout seuls dans les variables de la collection. Chaque requête a des tests (onglet Test Results) qui deviennent verts si le résultat est celui attendu. Les requêtes 11 à 15 testent les ajouts du 26/11 (⚠ hors guide). La requête 16 (brute force) est à envoyer 6 fois, en dernier ; relancer ensuite l'API. Attention : la requête 09 (injection, 400) compte déjà comme 1 échec pour le limiteur, donc après elle on voit 4 × 401 puis 429 (5 échecs en 15 min). Pour obtenir exactement 5 × 401 puis 429 comme au guide, relance l'API juste avant la requête 16.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:3000/api" },
-    { "key": "tokenBunisset", "value": "" },
-    { "key": "tokenLacombe", "value": "" },
-    { "key": "idFicheCL", "value": "" },
-    { "key": "idFicheCottet", "value": "" },
-    { "key": "jetonFalsifie", "value": "" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api"
+    },
+    {
+      "key": "tokenBunisset",
+      "value": ""
+    },
+    {
+      "key": "tokenLacombe",
+      "value": ""
+    },
+    {
+      "key": "idFicheCL",
+      "value": ""
+    },
+    {
+      "key": "idFicheCottet",
+      "value": ""
+    },
+    {
+      "key": "jetonFalsifie",
+      "value": ""
+    },
+    {
+      "key": "idLigneCL",
+      "value": ""
+    }
   ],
   "item": [
     {
       "name": "01 · Livrable 2 bis — L'API répond (health)",
-      "event": [{ "listen": "test", "script": { "exec": [
-        "pm.test('200 et status ok', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().status).to.eql('ok'); });"
-      ] } }],
-      "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 et status ok', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().status).to.eql('ok'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
     },
     {
       "name": "02 · Livrable 4 ter (1) — Login Bunisset",
-      "event": [{ "listen": "test", "script": { "exec": [
-        "pm.test('200 + jeton', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().token).to.be.a('string'); });",
-        "pm.collectionVariables.set('tokenBunisset', pm.response.json().token);"
-      ] } }],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 + jeton', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().token).to.be.a('string'); });",
+              "pm.collectionVariables.set('tokenBunisset', pm.response.json().token);"
+            ]
+          }
+        }
+      ],
       "request": {
-        "method": "POST", "url": "{{baseUrl}}/v1/auth/login",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{ \"email\": \"bunisset@gsb.fr\", \"password\": \"gsb123\" }" }
+        "method": "POST",
+        "url": "{{baseUrl}}/v1/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"email\": \"bunisset@gsb.fr\", \"password\": \"gsb123\" }"
+        }
       }
     },
     {
       "name": "03 · Livrable 4 ter (2) — GET /auth/me avec le jeton",
-      "event": [{ "listen": "test", "script": { "exec": [
-        "pm.test('200, rôle visiteur', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().role).to.eql('visiteur'); });"
-      ] } }],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200, rôle visiteur', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().role).to.eql('visiteur'); });"
+            ]
+          }
+        }
+      ],
       "request": {
-        "method": "GET", "url": "{{baseUrl}}/v1/auth/me",
-        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenBunisset}}", "type": "string" }] }
+        "method": "GET",
+        "url": "{{baseUrl}}/v1/auth/me",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenBunisset}}",
+              "type": "string"
+            }
+          ]
+        }
       }
     },
     {
       "name": "04 · Login Lacombe (comptable)",
-      "event": [{ "listen": "test", "script": { "exec": [
-        "pm.test('200 + jeton', () => pm.response.to.have.status(200));",
-        "pm.collectionVariables.set('tokenLacombe', pm.response.json().token);"
-      ] } }],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 + jeton', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('tokenLacombe', pm.response.json().token);"
+            ]
+          }
+        }
+      ],
       "request": {
-        "method": "POST", "url": "{{baseUrl}}/v1/auth/login",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{ \"email\": \"lacombe@gsb.fr\", \"password\": \"gsb123\" }" }
+        "method": "POST",
+        "url": "{{baseUrl}}/v1/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"email\": \"lacombe@gsb.fr\", \"password\": \"gsb123\" }"
+        }
       }
     },
     {
       "name": "05 · Toutes les fiches (Lacombe) — range les id",
-      "event": [{ "listen": "test", "script": { "exec": [
-        "const fiches = pm.response.json();",
-        "pm.test('200, 4 fiches avec le nom du visiteur', () => { pm.response.to.have.status(200); pm.expect(fiches.length).to.eql(4); });",
-        "const cl = fiches.find(f => f.etat === 'CL');",
-        "const cottet = fiches.find(f => f.visiteur && f.visiteur.nom === 'Cottet');",
-        "if (cl) pm.collectionVariables.set('idFicheCL', cl._id);",
-        "if (cottet) pm.collectionVariables.set('idFicheCottet', cottet._id);"
-      ] } }],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const fiches = pm.response.json();",
+              "pm.test('200, 4 fiches avec le nom du visiteur', () => { pm.response.to.have.status(200); pm.expect(fiches.length).to.eql(4); });",
+              "const cl = fiches.find(f => f.etat === 'CL');",
+              "const cottet = fiches.find(f => f.visiteur && f.visiteur.nom === 'Cottet');",
+              "if (cl) pm.collectionVariables.set('idFicheCL', cl._id);",
+              "if (cottet) pm.collectionVariables.set('idFicheCottet', cottet._id);"
+            ]
+          }
+        }
+      ],
       "request": {
-        "method": "GET", "url": "{{baseUrl}}/v1/fiches",
-        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenLacombe}}", "type": "string" }] }
+        "method": "GET",
+        "url": "{{baseUrl}}/v1/fiches",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenLacombe}}",
+              "type": "string"
+            }
+          ]
+        }
       }
     },
     {
       "name": "06 · Livrable 6 (a) / 10 bis Rôle — Bunisset valide une fiche → 403",
-      "event": [{ "listen": "test", "script": { "exec": [
-        "pm.test('403 : action réservée au comptable', () => pm.response.to.have.status(403));"
-      ] } }],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('403 : action réservée au comptable', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ],
       "request": {
-        "method": "PUT", "url": "{{baseUrl}}/v1/fiches/{{idFicheCL}}/valider",
-        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenBunisset}}", "type": "string" }] }
+        "method": "PUT",
+        "url": "{{baseUrl}}/v1/fiches/{{idFicheCL}}/valider",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenBunisset}}",
+              "type": "string"
+            }
+          ]
+        }
       }
     },
     {
       "name": "07 · Livrable 6 (b) / 10 bis IDOR — Bunisset lit la fiche de Cottet → 403",
-      "event": [{ "listen": "test", "script": { "exec": [
-        "pm.test('403 : pas sa fiche', () => pm.response.to.have.status(403));"
-      ] } }],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('403 : pas sa fiche', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ],
       "request": {
-        "method": "GET", "url": "{{baseUrl}}/v1/fiches/{{idFicheCottet}}",
-        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenBunisset}}", "type": "string" }] }
+        "method": "GET",
+        "url": "{{baseUrl}}/v1/fiches/{{idFicheCottet}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenBunisset}}",
+              "type": "string"
+            }
+          ]
+        }
       }
     },
     {
       "name": "08 · Livrable 5 bis — Jeton falsifié (visiteur → comptable) → 401",
       "event": [
-        { "listen": "prerequest", "script": { "exec": [
-          "// Fait automatiquement ce que tu ferais sur jwt.io : on change le rôle dans la partie « données »,",
-          "// mais on garde l'ancienne signature (on n'a pas JWT_SECRET).",
-          "const [entete, donnees, signature] = pm.collectionVariables.get('tokenBunisset').split('.');",
-          "const json = JSON.parse(atob(donnees.replace(/-/g, '+').replace(/_/g, '/')));",
-          "json.role = 'comptable';",
-          "const falsifie = btoa(JSON.stringify(json)).replace(/=+$/, '').replace(/\\+/g, '-').replace(/\\//g, '_');",
-          "pm.collectionVariables.set('jetonFalsifie', [entete, falsifie, signature].join('.'));",
-          "console.log('données falsifiées :', json);"
-        ] } },
-        { "listen": "test", "script": { "exec": [
-          "pm.test('401 : la signature ne correspond plus', () => pm.response.to.have.status(401));"
-        ] } }
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "// Fait automatiquement ce que tu ferais sur jwt.io : on change le rôle dans la partie « données »,",
+              "// mais on garde l'ancienne signature (on n'a pas JWT_SECRET).",
+              "const [entete, donnees, signature] = pm.collectionVariables.get('tokenBunisset').split('.');",
+              "const json = JSON.parse(atob(donnees.replace(/-/g, '+').replace(/_/g, '/')));",
+              "json.role = 'comptable';",
+              "const falsifie = btoa(JSON.stringify(json)).replace(/=+$/, '').replace(/\\+/g, '-').replace(/\\//g, '_');",
+              "pm.collectionVariables.set('jetonFalsifie', [entete, falsifie, signature].join('.'));",
+              "console.log('données falsifiées :', json);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('401 : la signature ne correspond plus', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
       ],
       "request": {
-        "method": "GET", "url": "{{baseUrl}}/v1/auth/me",
-        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jetonFalsifie}}", "type": "string" }] }
+        "method": "GET",
+        "url": "{{baseUrl}}/v1/auth/me",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{jetonFalsifie}}",
+              "type": "string"
+            }
+          ]
+        }
       }
     },
     {
       "name": "09 · Livrable 10 bis Injection NoSQL → 400",
-      "event": [{ "listen": "test", "script": { "exec": [
-        "pm.test('400 : Zod refuse un objet à la place d\\'une chaîne', () => pm.response.to.have.status(400));"
-      ] } }],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('400 : Zod refuse un objet à la place d\\'une chaîne', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ],
       "request": {
-        "method": "POST", "url": "{{baseUrl}}/v1/auth/login",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{ \"email\": { \"$gt\": \"\" }, \"password\": { \"$gt\": \"\" } }" }
+        "method": "POST",
+        "url": "{{baseUrl}}/v1/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"email\": { \"$gt\": \"\" }, \"password\": { \"$gt\": \"\" } }"
+        }
       }
     },
     {
       "name": "10 · Chapitre 5 — Statistiques par type (Lacombe)",
-      "event": [{ "listen": "test", "script": { "exec": [
-        "pm.test('200, 3 types', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().length).to.eql(3); });"
-      ] } }],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200, 3 types', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().length).to.eql(3); });"
+            ]
+          }
+        }
+      ],
       "request": {
-        "method": "GET", "url": "{{baseUrl}}/v1/stats/par-type",
-        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{tokenLacombe}}", "type": "string" }] }
+        "method": "GET",
+        "url": "{{baseUrl}}/v1/stats/par-type",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenLacombe}}",
+              "type": "string"
+            }
+          ]
+        }
       }
     },
     {
-      "name": "11 · Livrable 10 bis Brute force — mauvais mot de passe (envoyer 6 fois, EN DERNIER)",
-      "event": [{ "listen": "test", "script": { "exec": [
-        "pm.test('401 (mauvais mot de passe) ou 429 (bloqué)', () => pm.expect(pm.response.code).to.be.oneOf([401, 429]));",
-        "if (pm.response.code === 429) console.log('Bloqué : relance l\\'API (Ctrl+C puis npm run dev) avant de continuer.');"
-      ] } }],
+      "name": "11 · Ajout ⚠ — Barème actif (GET /referentiel)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200, 4 tarifs KM EF NUI REP', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().map(t => t.code).sort()).to.eql(['EF','KM','NUI','REP']); });"
+            ]
+          }
+        }
+      ],
       "request": {
-        "method": "POST", "url": "{{baseUrl}}/v1/auth/login",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{ \"email\": \"bunisset@gsb.fr\", \"password\": \"mauvais\" }" }
+        "method": "GET",
+        "url": "{{baseUrl}}/v1/referentiel",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenBunisset}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "12 · Ajout ⚠ — Fiches à valider (GET /fiches?etat=CL) — range l'id de la ligne",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const fiches = pm.response.json();",
+              "pm.test('200, 1 fiche clôturée', () => { pm.response.to.have.status(200); pm.expect(fiches.length).to.eql(1); pm.expect(fiches[0].etat).to.eql('CL'); });",
+              "if (fiches[0]) pm.collectionVariables.set('idLigneCL', fiches[0].lignesHorsForfait[0]._id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/v1/fiches?etat=CL",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenLacombe}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "13 · Ajout ⚠ — Bunisset refuse un frais → 403",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('403 : seul le comptable juge un frais', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/v1/fiches/{{idFicheCL}}/lignes/{{idLigneCL}}/etat",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenBunisset}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"etat\":\"RE\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "14 · Ajout ⚠ — Lacombe refuse « Train Paris » → total 310 €",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const f = pm.response.json();",
+              "pm.test('200, ligne RE, total 333,50 → 310', () => { pm.response.to.have.status(200); pm.expect(f.lignesHorsForfait[0].etat).to.eql('RE'); pm.expect(f.total).to.eql(310); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/v1/fiches/{{idFicheCL}}/lignes/{{idLigneCL}}/etat",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenLacombe}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"etat\":\"RE\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "15 · Ajout ⚠ — Lacombe rétablit le frais → total 333,50 €",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const f = pm.response.json();",
+              "pm.test('200, ligne EA, total 333,50', () => { pm.response.to.have.status(200); pm.expect(f.lignesHorsForfait[0].etat).to.eql('EA'); pm.expect(f.total).to.eql(333.5); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/v1/fiches/{{idFicheCL}}/lignes/{{idLigneCL}}/etat",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenLacombe}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"etat\":\"EA\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "16 · Livrable 10 bis Brute force — mauvais mot de passe (envoyer 6 fois, EN DERNIER)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('401 (mauvais mot de passe) ou 429 (bloqué)', () => pm.expect(pm.response.code).to.be.oneOf([401, 429]));",
+              "if (pm.response.code === 429) console.log('Bloqué : relance l\\'API (Ctrl+C puis npm run dev) avant de continuer.');"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/v1/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"email\": \"bunisset@gsb.fr\", \"password\": \"mauvais\" }"
+        }
       }
     }
   ]

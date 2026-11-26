@@ -40,7 +40,8 @@ Légende : ✍ = texte à rédiger (brouillon fourni) · 📸 = capture que **to
 
 L'appli a tourné de bout en bout sur **MongoDB Atlas** (13/11/2026) et, avant, sur une base MongoDB 7 locale
 (Docker, `docker-compose.yml`). Les reçus vont dans un stockage compatible S3 local. Les captures du dossier
-`captures/` (01 à 14) ont été refaites sur Atlas. Les résultats sont réels, rien n'est inventé.
+`captures/` (01 à 14, 17) ont été refaites le 26/11/2026 sur Atlas, avec l'interface verte ; 18 à 21 montrent les
+écrans ajoutés le 26/11 (⚠ hors guide). Les résultats sont réels, rien n'est inventé.
 
 ### Captures du front — `captures/`
 
@@ -51,13 +52,17 @@ L'appli a tourné de bout en bout sur **MongoDB Atlas** (13/11/2026) et, avant, 
 | `03-6c2a-doublon-409.png` · `04-6c2b-fiche-juillet-creee.png` | 6c étape 2 (doublon 409, puis création) |
 | `05-6c3-forfait-120km.png` | 6c étape 3 (total 74,40 €) |
 | `06-6c4-hors-forfait-parking.png` | 6c étape 4 (total 82,40 €) |
-| `07-7-ocr-proposition.png` · `08-7-ocr-frais-confirme.png` | chapitre 7 — OCR : proposition (22 €, 12/06/2026, confiance 93 %) puis confirmation |
+| `07-7-ocr-proposition.png` · `08-7-ocr-frais-confirme.png` | chapitre 7 — OCR d'une photo de ticket : proposition (25,50 €, 24/11/2026, « LE BISTROT DU MARCHE », confiance 64 %) puis confirmation (total 107,90 €) |
 | `09-6c5-fiche-cloturee.png` | 6c étape 5 |
 | `10-6b-6c6-toutes-les-fiches-lacombe.png` | 6b (comptable) + 6c étape 6 |
 | `11-6c7a-detail-comptable.png` · `12-6c7b-fiche-validee.png` | 6c étape 7 |
 | `13-7-recu-lien-signe.png` | chapitre 7 — le reçu ouvert par le comptable via un lien signé (5 min) |
 | `14-404-page-inconnue.png` | écran NotFound |
 | `17-12bis-git-log-graph.png` | 12 bis — `git log --oneline --graph` (à refaire à la fin, après les derniers commits) |
+| `18-ajout-a-valider.png` | ⚠ ajout — liste « À valider » du comptable (`GET /fiches?etat=CL`) |
+| `19-ajout-refus-frais.png` | ⚠ ajout — refus d'un frais hors forfait et récapitulatif (333,50 → 310 €) |
+| `20-ajout-tableau-de-bord.png` | ⚠ ajout — tableau de bord du comptable (stats par type) |
+| `21-ajout-rappel-date-limite.png` | ⚠ ajout — rappel de la date limite sur une fiche Créée |
 | `15-6bis-addition.png` · `16-6ter-saisie-112.png` | 6 bis (12 + 30 = 42) · 6 ter (100 km + 2 repas = 112,00 €) |
 
 ### Preuves texte — `preuves/`
@@ -71,7 +76,8 @@ L'appli a tourné de bout en bout sur **MongoDB Atlas** (13/11/2026) et, avant, 
 
 Importe-la dans Postman (File → Import), lance l'API, et envoie les requêtes **dans l'ordre** : jetons et
 id se rangent tout seuls, chaque requête a ses tests verts. Ça couvre 2 bis, 4 ter, 5 bis, 6 (a) et (b),
-10 bis (4 attaques) et les stats. Vérifiée avec Newman : 11/11 tests OK.
+10 bis (4 attaques), les stats et, en 11 à 15, les ajouts du 26/11 (barème, à valider, refus d'un frais).
+Vérifiée avec Newman le 26/11 : 16/16 tests OK.
 
 ### Exemple de reçu — `exemples/ticket-restaurant.png`
 
