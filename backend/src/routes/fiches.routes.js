@@ -26,6 +26,8 @@ router.put("/:id/forfait", requireRole("visiteur"), ctrl.majForfait);
 router.post("/:id/lignes", requireRole("visiteur"), ctrl.ajouterLigne);
 router.put("/:id/cloturer", requireRole("visiteur"), ctrl.cloturer);
 router.put("/:id/valider", requireRole("comptable"), ctrl.valider); // ← réservé
+// ⚠ Ajout (app debug) : le comptable refuse ou rétablit un frais hors forfait
+router.put("/:id/lignes/:ligneId/etat", requireRole("comptable"), ctrl.changerEtatLigne);
 
 // chapitre 7 — OCR et reçus
 router.post("/:id/analyse", requireRole("visiteur"), upload.single("recu"), ocr.analyser);

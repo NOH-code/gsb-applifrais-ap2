@@ -31,4 +31,14 @@ const forfaitSchema = z.object({
   })).max(4),
 });
 
-module.exports = { loginSchema, moisSchema, ligneSchema, forfaitSchema };
+// ⚠ Ajout — GET /fiches?etat=CL : le filtre doit être un état connu (sinon 400)
+const filtreSchema = z.object({
+  etat: z.enum(["CR", "CL", "VA", "MP", "RB"]).optional(),
+});
+
+// ⚠ Ajout — PUT /fiches/:id/lignes/:ligneId/etat : le comptable refuse (RE) ou rétablit (EA)
+const etatLigneSchema = z.object({
+  etat: z.enum(["EA", "RE"]),
+});
+
+module.exports = { loginSchema, moisSchema, ligneSchema, forfaitSchema, filtreSchema, etatLigneSchema };

@@ -5,7 +5,9 @@ const mongoose = require("mongoose");
 const Fiche = require("../models/fiche.model");
 const asyncHandler = require("../utils/asyncHandler");
 const AppError = require("../utils/AppError");
-const { moisSchema, ligneSchema, forfaitSchema } = require("../validators/schemas");
+const {
+  moisSchema, ligneSchema, forfaitSchema, filtreSchema, etatLigneSchema,
+} = require("../validators/schemas");
 
 function assertId(id) {
   if (!mongoose.isValidObjectId(id)) throw new AppError("Identifiant invalide", 400);
@@ -16,8 +18,12 @@ function assertId(id) {
 const avecVisiteur = (fiche) => fiche.populate("visiteur", "nom prenom");
 
 // GET /fiches — visiteur : SES fiches ; comptable : toutes
+// ⚠ Ajout : ?etat=CL filtre par état (la liste « à valider » de l'app debug, sans 2ᵉ route).
+// L'état est validé par Zod : jamais d'objet { "$ne": … } glissé dans le filtre MongoDB.
 exports.lister = asyncHandler(async (req, res) => {
+  const { etat } = filtreSchema.parse(req.query);
   const filtre = req.user.role === "comptable" ? {} : { visiteur: req.user.id };
+  if (etat) filtre.etat = etat; // l'index { etat: 1 } (guide 1.7) sert ici
   const fiches = await Fiche.find(filtre).populate("visiteur", "nom prenom").sort({ mois: -1 });
   res.json(fiches);
 });
@@ -99,7 +105,27 @@ exports.valider = asyncHandler(async (req, res) => {
   if (fiche.etat !== "CL")
     throw new AppError("Seule une fiche clôturée peut être validée", 409);
   fiche.etat = "VA";
+  // ⚠ Ajout (app debug) : les frais hors forfait non refusés passent « validés »
+  for (const l of fiche.lignesHorsForfait) if (l.etat !== "RE") l.etat = "VA";
   fiche.historiqueEtats.push({ etat: "VA", par: req.user.id });
   await fiche.save();
+  res.json(await avecVisiteur(fiche));
+});
+
+// ⚠ Code hors guide, inspiré de l'app debug (états EA / VA / RE des frais hors forfait).
+// PUT /fiches/:id/lignes/:ligneId/etat — { etat: "RE" } refuse un frais, { etat: "EA" } le rétablit.
+// Seulement sur une fiche clôturée (CL) : avant, le visiteur saisit encore ; après, elle est validée.
+exports.changerEtatLigne = asyncHandler(async (req, res) => {
+  assertId(req.params.id);
+  assertId(req.params.ligneId);
+  const { etat } = etatLigneSchema.parse(req.body);
+  const fiche = await Fiche.findById(req.params.id);
+  if (!fiche) throw new AppError("Fiche introuvable", 404);
+  if (fiche.etat !== "CL")
+    throw new AppError("Un frais ne se refuse que sur une fiche clôturée", 409);
+  const ligne = fiche.lignesHorsForfait.id(req.params.ligneId); // retrouve le sous-document par son _id
+  if (!ligne) throw new AppError("Frais hors forfait introuvable", 404);
+  ligne.etat = etat;
+  await fiche.save(); // le total (virtual) se recalcule : la ligne refusée en sort
   res.json(await avecVisiteur(fiche));
 });

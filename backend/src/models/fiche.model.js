@@ -13,7 +13,10 @@ const ligneHorsForfaitSchema = new mongoose.Schema({
   libelle: { type: String, required: true, maxlength: 100 },
   montant: { type: Number, required: true, min: 0 },
   justificatif: { type: String }, // clé du reçu dans le stockage S3 (jamais l'image)
-}); // on garde l'_id : on peut vouloir supprimer une ligne précise
+  // ⚠ Ajout (repris de l'app debug et du modèle GSB d'origine) : le comptable juge chaque frais
+  // hors forfait. EA = en attente · VA = validé · RE = refusé (exclu du total remboursé).
+  etat: { type: String, enum: ["EA", "VA", "RE"], default: "EA" },
+}); // on garde l'_id : on cible une ligne précise (refus par le comptable)
 
 const evenementSchema = new mongoose.Schema({
   etat: { type: String, enum: ["CR", "CL", "VA", "MP", "RB"], required: true },
@@ -40,7 +43,10 @@ ficheSchema.index({ etat: 1 });
 ficheSchema.virtual("total").get(function () {
   const forfait = (this.lignesForfait || []).reduce(
     (s, l) => s + l.quantite * bareme.montant(l.codeType), 0);
-  const hors = (this.lignesHorsForfait || []).reduce((s, l) => s + l.montant, 0);
+  // ⚠ une ligne refusée (RE) n'est pas remboursée : elle sort du total
+  const hors = (this.lignesHorsForfait || [])
+    .filter((l) => l.etat !== "RE")
+    .reduce((s, l) => s + l.montant, 0);
   return Math.round((forfait + hors) * 100) / 100;
 });
 
