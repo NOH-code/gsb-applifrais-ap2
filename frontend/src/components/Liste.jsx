@@ -1,24 +1,27 @@
 // Écrans 2 et 4 — la liste des fiches (guide 6.6). UN composant, DEUX rendus selon le rôle.
-import { useEffect, useState } from "react";
+// ⚠ Ajout : la prop « etat » (ex. "CL") filtre côté API → l'écran « À valider » du comptable,
+// repris de la page ComptablePage de l'app debug, sans écrire un 2ᵉ composant.
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { FichesAPI, getVisiteur } from "../services/api";
 import { ETAT, euros } from "../services/format";
+import Spinner from "./Spinner";
 
-export default function Liste() {
+export default function Liste({ etat }) {
   const [fiches, setFiches] = useState([]);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState(null);
+  const [succes, setSucces] = useState(null); // ⚠ ajout : message vert après une validation
   const [mois, setMois] = useState("");
   const role = getVisiteur()?.role;
 
-  // Étape 1 — charger les fiches au montage (GET /fiches)
-  function charger() {
-    return FichesAPI.lister()
-      .then((data) => { setFiches(data); setErreur(null); })
-      .catch((e) => setErreur(e.message))
-      .finally(() => setChargement(false));
-  }
-  useEffect(() => { charger(); }, []); // [] = « une seule fois, au montage »
+  // Étape 1 — charger les fiches au montage (GET /fiches, ou /fiches?etat=CL)
+  // useCallback : « charger » ne change que si « etat » change → l'effet se relance à ce moment-là
+  const charger = useCallback(() => FichesAPI.lister(etat)
+    .then((data) => { setFiches(data); setErreur(null); })
+    .catch((e) => setErreur(e.message))
+    .finally(() => setChargement(false)), [etat]);
+  useEffect(() => { charger(); }, [charger]); // recharge si on passe de « toutes » à « à valider »
 
   // Étape 2 — créer une fiche (POST /fiches), puis recharger la liste
   async function creer(e) {
@@ -29,15 +32,23 @@ export default function Liste() {
 
   // Maquette écran 4 : le comptable valide directement depuis la liste
   async function valider(id) {
-    try { await FichesAPI.valider(id); charger(); }
-    catch (err) { setErreur(err.message); }
+    setSucces(null);
+    try {
+      const f = await FichesAPI.valider(id);
+      setSucces(`Fiche ${f.mois} de ${f.visiteur?.prenom} ${f.visiteur?.nom} validée : ${euros(f.total)} à rembourser.`);
+      charger();
+    } catch (err) { setErreur(err.message); }
   }
+
+  const titre = etat === "CL" ? "Fiches clôturées à valider"
+    : role === "comptable" ? "Toutes les fiches" : "Mes fiches";
 
   // Étape 3 — l'affichage, piloté par le rôle
   return (
     <div>
-      <h1>{role === "comptable" ? "Toutes les fiches" : "Mes fiches"}</h1>
+      <h1>{titre}</h1>
       {erreur && <div className="banniere-erreur">{erreur}</div>}
+      {succes && <div className="banniere-succes">{succes}</div>}
 
       {role === "visiteur" && (
         <form className="ligne-form" onSubmit={creer}>
@@ -46,15 +57,17 @@ export default function Liste() {
         </form>
       )}
 
-      {chargement ? <p>Chargement…</p> : fiches.length === 0 ? (
-        <p>Aucune fiche pour l'instant.</p>
+      {chargement ? <Spinner label="Chargement des fiches…" /> : fiches.length === 0 ? (
+        <p className="vide">{etat === "CL" ? "Aucune fiche en attente de validation." : "Aucune fiche pour l'instant."}</p>
       ) : (
         <table>
           <thead>
             <tr>
               <th>Mois</th>
               {role === "comptable" && <th>Visiteur</th>}
-              <th>État</th><th className="num">Total</th><th>Action</th>
+              <th>État</th>
+              <th className="num">Frais hors forfait</th>
+              <th className="num">Total</th><th>Action</th>
             </tr>
           </thead>
           <tbody>
@@ -63,6 +76,7 @@ export default function Liste() {
                 <td>{f.mois}</td>
                 {role === "comptable" && <td>{f.visiteur?.prenom} {f.visiteur?.nom}</td>}
                 <td><span className={`etat etat-${f.etat}`}>{ETAT[f.etat]}</span></td>
+                <td className="num">{f.lignesHorsForfait.length}</td>
                 <td className="num">{euros(f.total)}</td>
                 <td className="actions">
                   <Link to={`/fiches/${f._id}`}>Ouvrir</Link>

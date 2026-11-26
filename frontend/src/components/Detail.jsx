@@ -1,9 +1,13 @@
 // Écran 3 — détail, saisie et actions d'une fiche (guide 6.7 à 6.9, maquette écran 3).
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { FichesAPI, getVisiteur } from "../services/api";
-import { ETAT, TYPES_FORFAIT, euros } from "../services/format";
+import { FichesAPI, ReferentielAPI, getVisiteur } from "../services/api";
+import { ETAT, ETAT_LIGNE, TYPES_FORFAIT, euros } from "../services/format";
 import ScanRecu from "./ScanRecu";
+// ⚠ ajouts inspirés de l'app debug
+import AlerteCloture from "./AlerteCloture";
+import RecapTotal from "./RecapTotal";
+import Spinner from "./Spinner";
 
 const LIGNE_VIDE = { date: "", libelle: "", montant: "" };
 
@@ -20,6 +24,8 @@ export default function Detail() {
   const [quantites, setQuantites] = useState({});
   const [ligne, setLigne] = useState(LIGNE_VIDE);
   const [info, setInfo] = useState(null);
+  const [succes, setSucces] = useState(null); // ⚠ ajout : confirmation en vert
+  const [bareme, setBareme] = useState([]); // ⚠ ajout : tarifs lus en base (GET /referentiel)
   const role = getVisiteur()?.role;
 
   // on remplace la fiche affichée par la version renvoyée par l'API (total recalculé côté serveur)
@@ -29,22 +35,34 @@ export default function Detail() {
     FichesAPI.lire(id).then(afficher).catch((e) => setInfo(e.message));
   }, [id]); // recharge si l'id change
 
+  // ⚠ le barème ne change pas d'une fiche à l'autre : chargé une seule fois
+  useEffect(() => {
+    ReferentielAPI.lister().then(setBareme).catch(() => setBareme([]));
+  }, []);
+
   // factorise toutes les actions : appel API → nouvelle fiche → l'écran se redessine
-  async function action(promesse) {
-    setInfo(null);
-    try { afficher(await promesse()); return true; }
+  // ⚠ ajout : « message » = texte de confirmation affiché si l'action réussit
+  async function action(promesse, message) {
+    setInfo(null); setSucces(null);
+    try { afficher(await promesse()); if (message) setSucces(message); return true; }
     catch (err) { setInfo(err.message); return false; } // ex. 409 si mauvais état (guide 6.9)
   }
 
   async function enregistrerForfait(e) {
     e.preventDefault();
     const lignesForfait = TYPES_FORFAIT.map((t) => ({ codeType: t.code, quantite: Number(quantites[t.code]) || 0 }));
-    await action(() => FichesAPI.majForfait(id, lignesForfait)); // PUT /fiches/:id/forfait
+    await action(() => FichesAPI.majForfait(id, lignesForfait), "Frais forfaitisés enregistrés."); // PUT /fiches/:id/forfait
   }
 
   async function ajouter(e) {
     e.preventDefault();
-    if (await action(() => FichesAPI.ajouterLigne(id, ligne))) setLigne(LIGNE_VIDE); // POST /fiches/:id/lignes
+    if (await action(() => FichesAPI.ajouterLigne(id, ligne), "Frais hors forfait ajouté.")) setLigne(LIGNE_VIDE); // POST /fiches/:id/lignes
+  }
+
+  // ⚠ ajout (app debug) : le comptable refuse un frais (RE) ou le rétablit (EA) avant de valider
+  function changerEtatLigne(l, etat) {
+    const msg = etat === "RE" ? `« ${l.libelle} » refusé : il sort du total.` : `« ${l.libelle} » rétabli.`;
+    return action(() => FichesAPI.changerEtatLigne(id, l._id, etat), msg);
   }
 
   // chapitre 7 — ouvrir un reçu : l'API vérifie les droits puis renvoie un lien signé valable 5 min
@@ -53,9 +71,10 @@ export default function Detail() {
     catch (err) { setInfo(err.message); }
   }
 
-  if (!fiche) return info ? <div className="banniere-erreur">{info}</div> : <p>Chargement…</p>;
+  if (!fiche) return info ? <div className="banniere-erreur">{info}</div> : <Spinner label="Chargement de la fiche…" />;
 
   const modifiable = fiche.etat === "CR" && role === "visiteur";
+  const jugeable = fiche.etat === "CL" && role === "comptable"; // ⚠ le comptable peut refuser un frais
 
   return (
     <div>
@@ -63,6 +82,8 @@ export default function Detail() {
       <h1>Fiche {fiche.mois} — {fiche.visiteur?.prenom} {fiche.visiteur?.nom}</h1>
       <p>État : <span className={`etat etat-${fiche.etat}`}>{ETAT[fiche.etat]}</span> · Total : <b>{euros(fiche.total)}</b></p>
       {info && <div className="banniere-erreur">{info}</div>}
+      {succes && <div className="banniere-succes">{succes}</div>}
+      {modifiable && <AlerteCloture mois={fiche.mois} />}
 
       <div className="deux-colonnes">
         <section className="carte">
@@ -86,12 +107,18 @@ export default function Detail() {
           {fiche.lignesHorsForfait.length === 0 ? <p className="note">Aucun frais hors forfait.</p> : (
             <ul className="lignes">
               {fiche.lignesHorsForfait.map((l) => (
-                <li key={l._id}>
+                <li key={l._id} className={l.etat === "RE" ? "ligne-refusee" : undefined}>
                   <span>
                     {new Date(l.date).toLocaleDateString("fr-FR")} · {l.libelle}
                     {l.justificatif && <> · <a href="#" onClick={(e) => { e.preventDefault(); voirRecu(l.justificatif); }}>reçu</a></>}
+                    {" "}<span className={`etat-ligne etat-ligne-${l.etat}`}>{ETAT_LIGNE[l.etat] ?? l.etat}</span>
                   </span>
-                  <b>{euros(l.montant)}</b>
+                  <span className="ligne-droite">
+                    <b>{euros(l.montant)}</b>
+                    {jugeable && (l.etat === "RE"
+                      ? <button className="petit secondaire" onClick={() => changerEtatLigne(l, "EA")}>Rétablir</button>
+                      : <button className="petit danger" onClick={() => changerEtatLigne(l, "RE")}>Refuser</button>)}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -108,17 +135,19 @@ export default function Detail() {
             </form>
           )}
           {modifiable && (
-            <ScanRecu ficheId={id} onConfirme={(l) => action(() => FichesAPI.ajouterLigne(id, l))} />
+            <ScanRecu ficheId={id} onConfirme={(l) => action(() => FichesAPI.ajouterLigne(id, l), "Reçu ajouté.")} />
           )}
         </section>
       </div>
 
+      {bareme.length > 0 && <RecapTotal fiche={fiche} bareme={bareme} />}
+
       {/* Les boutons suivent état + rôle : du CONFORT. La sécurité, c'est l'API (403 / 409). */}
       <div className="actions-fiche">
         {fiche.etat === "CR" && role === "visiteur" &&
-          <button onClick={() => action(() => FichesAPI.cloturer(fiche._id))}>Clôturer la fiche</button>}
+          <button onClick={() => action(() => FichesAPI.cloturer(fiche._id), "Fiche clôturée : elle part chez le comptable.")}>Clôturer la fiche</button>}
         {fiche.etat === "CL" && role === "comptable" &&
-          <button onClick={() => action(() => FichesAPI.valider(fiche._id))}>Valider</button>}
+          <button onClick={() => action(() => FichesAPI.valider(fiche._id), "Fiche validée.")}>Valider</button>}
       </div>
     </div>
   );

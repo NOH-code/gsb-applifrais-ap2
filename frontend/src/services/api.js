@@ -58,7 +58,8 @@ export const AuthAPI = {
 };
 
 export const FichesAPI = {
-  lister: () => http("/fiches"),
+  // ⚠ etat facultatif : lister("CL") → GET /fiches?etat=CL (liste « à valider » du comptable)
+  lister: (etat) => http(etat ? `/fiches?etat=${encodeURIComponent(etat)}` : "/fiches"),
   lire: (id) => http(`/fiches/${id}`),
   creer: (mois) => http("/fiches", { method: "POST", body: JSON.stringify({ mois }) }),
   majForfait: (id, lignesForfait) =>
@@ -67,6 +68,9 @@ export const FichesAPI = {
     http(`/fiches/${id}/lignes`, { method: "POST", body: JSON.stringify(ligne) }),
   cloturer: (id) => http(`/fiches/${id}/cloturer`, { method: "PUT" }),
   valider: (id) => http(`/fiches/${id}/valider`, { method: "PUT" }),
+  // ⚠ ajout (app debug) : le comptable refuse ("RE") ou rétablit ("EA") un frais hors forfait
+  changerEtatLigne: (id, ligneId, etat) =>
+    http(`/fiches/${id}/lignes/${ligneId}/etat`, { method: "PUT", body: JSON.stringify({ etat }) }),
   // chapitre 7 — OCR et reçus
   analyser: (id, fichier) => {
     const fd = new FormData();
@@ -74,4 +78,14 @@ export const FichesAPI = {
     return envoyerFichier(`/fiches/${id}/analyse`, fd);
   },
   justificatif: (id, cle) => http(`/fiches/${id}/justificatif?cle=${encodeURIComponent(cle)}`),
+};
+
+// ⚠ ajout (app debug) : le barème actif, lu en base, pour afficher le détail du calcul
+export const ReferentielAPI = {
+  lister: () => http("/referentiel"),
+};
+
+// guide 5.2 — la route existait côté API ; ⚠ l'écran « Tableau de bord » est un ajout
+export const StatsAPI = {
+  parType: () => http("/stats/par-type"),
 };

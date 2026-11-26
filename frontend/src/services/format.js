@@ -5,6 +5,9 @@ export const ETAT = {
   CR: "Créée", CL: "Clôturée", VA: "Validée", MP: "Mise en paiement", RB: "Remboursée",
 };
 
+// ⚠ Ajout (app debug) : état d'un frais hors forfait, jugé par le comptable
+export const ETAT_LIGNE = { EA: "En attente", VA: "Validé", RE: "Refusé" };
+
 // Libellés des frais forfaitisés (l'ordre de la maquette écran 3)
 export const TYPES_FORFAIT = [
   { code: "KM", libelle: "Frais kilométrique", unite: "km" },
