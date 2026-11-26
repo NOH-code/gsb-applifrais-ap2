@@ -23,7 +23,7 @@ export default function ScanRecu({ ficheId, onConfirme }) {
       setConfiance(r.confiance);
       setProposition({
         date: r.proposition.date || "",
-        libelle: "",
+        libelle: r.proposition.libelle || "", // ⚠ ajout : nom du commerce lu sur le ticket
         montant: r.proposition.montant ?? "",
         justificatif: r.proposition.justificatif,
       });
@@ -54,11 +54,11 @@ export default function ScanRecu({ ficheId, onConfirme }) {
         </form>
       ) : (
         <form onSubmit={confirmer}>
-          <p className="note">Proposition à vérifier — rien n'est encore enregistré.</p>
+          <p className="note">Vérifie les informations lues sur le ticket avant de confirmer.</p>
           <div className="ligne-form">
             <input type="date" value={proposition.date} required
               onChange={(e) => setProposition({ ...proposition, date: e.target.value })} />
-            <input placeholder="libellé (à compléter)" value={proposition.libelle} required maxLength={100}
+            <input placeholder="libellé" value={proposition.libelle} required maxLength={100}
               onChange={(e) => setProposition({ ...proposition, libelle: e.target.value })} />
             <input type="number" min="0.01" step="0.01" value={proposition.montant} required
               onChange={(e) => setProposition({ ...proposition, montant: e.target.value })} />
