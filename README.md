@@ -26,7 +26,7 @@ avec le bucket déjà créé. Dans `backend/.env`, utiliser les valeurs locales 
 - `livrables/postman/AppliFrais.postman_collection.json` : collection Postman des captures (tests intégrés).
 - `livrables/captures/` : captures du front (parcours de démo complet).
 
-Comptes : `bunisset@gsb.fr` / `gsb123` (visiteur) · `lacombe@gsb.fr` / `gsb123` (comptable).
+Comptes (mot de passe `gsb123`) : `bunisset@gsb.fr`, `cottet@gsb.fr`, `tusseau@gsb.fr` (visiteurs) · `lacombe@gsb.fr`, `nohann@gsb.fr` (comptables).
 Autres visiteurs : `cottet@gsb.fr`, `tusseau@gsb.fr` (même mot de passe).
 
 ## Architecture

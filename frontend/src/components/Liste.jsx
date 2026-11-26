@@ -88,8 +88,6 @@ export default function Liste({ etat }) {
           </tbody>
         </table>
       )}
-
-      {role === "visiteur" && <p className="note">Tu ne vois que tes fiches : c'est l'API qui filtre, côté serveur.</p>}
     </div>
   );
 }

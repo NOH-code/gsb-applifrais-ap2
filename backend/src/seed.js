@@ -26,6 +26,8 @@ const PERSONNES = [
   { nom: "Cottet", prenom: "Sylvain", email: "cottet@gsb.fr", role: "visiteur", ville: "Grenoble" },
   { nom: "Tusseau", prenom: "Louis", email: "tusseau@gsb.fr", role: "visiteur", ville: "Paris" },
   { nom: "Lacombe", prenom: "Sylvie", email: "lacombe@gsb.fr", role: "comptable", ville: "Paris" },
+  // ⚠ Ajout (demande de Nohann, 26/11) : son propre compte comptable, même mot de passe de test
+  { nom: "Joseph", prenom: "Nohann", email: "nohann@gsb.fr", role: "comptable", ville: "Paris" },
 ];
 
 async function seed() {
@@ -80,7 +82,7 @@ async function seed() {
   ]);
 
   console.log(`Seed terminé : ${TYPES.length} types de frais, ${PERSONNES.length} comptes, 4 fiches`);
-  console.log("Comptes : bunisset@gsb.fr / gsb123 (visiteur) · lacombe@gsb.fr / gsb123 (comptable)");
+  console.log("Comptes (mot de passe gsb123) : bunisset, cottet, tusseau @gsb.fr (visiteurs) · lacombe, nohann @gsb.fr (comptables)");
 }
 
 seed()
