@@ -1,103 +1,98 @@
 # GSB AppliFrais
 
-Gestion des frais des visiteurs médicaux. React · Express · MongoDB Atlas · S3.
-Projet AP2 — BTS SIO SLAM, 2ᵉ année.
+Application web de gestion des frais des visiteurs médicaux du laboratoire GSB.
+Le **visiteur** saisit et clôture sa fiche de frais du mois ; le **comptable** la contrôle et la valide.
 
-## Lancer
+React · Express · MongoDB Atlas · S3 — projet AP2 du BTS SIO option SLAM (2ᵉ année).
 
-1. `cp backend/.env.example backend/.env` puis remplir (URI Atlas, `JWT_SECRET`, clés S3)
-   et `cp frontend/.env.example frontend/.env`
-2. `npm install && npm --prefix backend install && npm --prefix frontend install`
-3. `docker compose up -d s3 s3-bucket` : stockage S3 local des reçus (port 9100), tant qu'AWS ou R2
-   n'est pas branché. Sans lui, tout marche sauf le scan d'un reçu (réponse 503).
-4. `npm run seed` (jeu de test ; ⚠ efface puis recrée les données)
-5. `npm run dev` → API sur http://localhost:3000, front sur http://localhost:5173
-6. Vérifier : http://localhost:3000/api/health répond `{"status":"ok"}`
+![La fiche d'un visiteur : frais forfaitisés, frais hors forfait, scan d'un reçu](docs/captures/v06-detail-fiche.png)
 
-### ⚠ Variante sans compte cloud (Docker, hors guide)
+## Documentation
 
-Pour tester ou faire une démo de secours (par exemple si le réseau de l'école bloque Atlas) :
-`docker compose up -d` lance une base MongoDB (port 27018) et un stockage compatible S3 (port 9100),
-avec le bucket déjà créé. Dans `backend/.env`, utiliser les valeurs locales indiquées en bas de
-`backend/.env.example`, puis `npm run seed` et `npm run dev`. Le code ne change pas : seul le `.env` change.
+| | |
+|---|---|
+| 📘 [Guide du visiteur](docs/guide-visiteur.md) | chaque écran du visiteur, avec captures annotées |
+| 📗 [Guide du comptable](docs/guide-comptable.md) | chaque écran du comptable, avec captures annotées |
+| 🛠️ [Documentation technique](docs/documentation-technique.md) | architecture, modèle de données, API, sécurité, installation, tests |
+| 🎬 [Vidéo de démonstration](docs/video/demo-applifrais.webm) | le parcours complet en 2 min 12, sous-titré |
 
-## Tests et preuves
+## Fonctionnalités
 
-- `livrables/preuves/tests-api.txt` : 23 vérifications de l'API sur une vraie base (codes 200/201/400/401/403/409/429).
-- `livrables/preuves/tests-ocr.txt` : OCR d'un ticket + stockage S3 + liens signés.
-- `livrables/preuves/mongosh-livrables-2-1ter-index.txt` : erreurs E11000 / 121, dix requêtes, `explain()` IXSCAN.
-- `livrables/postman/AppliFrais.postman_collection.json` : collection Postman (16 requêtes avec tests,
-  dont les ajouts du 26/11) — 16/16 avec Newman.
-- `livrables/captures/` : captures du front (parcours de démo complet, et écrans ajoutés 18 à 21).
+**Visiteur médical**
+- se connecter (jeton JWT) et voir uniquement ses fiches ;
+- créer la fiche d'un mois (une seule par mois) ;
+- saisir ses frais forfaitisés (km, repas, nuitées, étapes) : le tarif vient du barème en base ;
+- ajouter des frais hors forfait, à la main ou en **scannant un reçu** (OCR) ;
+- suivre le calcul du total ⚠ et le rappel de la date limite ⚠ ;
+- clôturer la fiche pour l'envoyer au comptable.
 
-Comptes (mot de passe `gsb123`) : `bunisset@gsb.fr`, `cottet@gsb.fr`, `tusseau@gsb.fr` (visiteurs) · `lacombe@gsb.fr`, `nohann@gsb.fr` (comptables).
+**Comptable**
+- voir les fiches de tous les visiteurs, et ⚠ la liste des fiches à valider ;
+- ouvrir les reçus par un lien signé valable 5 minutes ;
+- ⚠ refuser ou rétablir un frais hors forfait ;
+- valider une fiche clôturée ;
+- ⚠ suivre le tableau de bord (fiches par état, forfaits remboursés par type).
 
-## ⚠ Ajouts hors guide (26/11)
+⚠ = ajout en plus du guide du projet, marqué `⚠` dans le code et expliqué dans la
+[documentation technique](docs/documentation-technique.md#9-écarts-et-ajouts-par-rapport-au-guide).
 
-Repris de l'app du TP debug, marqués `⚠` dans le code :
-- le comptable **refuse ou rétablit un frais hors forfait** (états `EA` en attente · `VA` validé · `RE` refusé) ;
-  un frais refusé sort du total ;
-- la liste **« À valider »** (`GET /fiches?etat=CL`) et un **tableau de bord** du comptable (stats par type) ;
-- un **récapitulatif** du calcul sur la fiche (barème lu par `GET /referentiel`) et un **rappel de la date limite** ;
-- un menu selon le rôle, des messages de confirmation, un indicateur de chargement, la palette verte ;
-- le scan d'un reçu lit la ligne « TOTAL TTC » et propose le nom du commerce comme libellé.
+| Scan d'un reçu | Refus d'un frais par le comptable | Tableau de bord |
+|---|---|---|
+| ![Scan d'un reçu](docs/captures/v09-scan-proposition.png) | ![Frais refusé](docs/captures/c04-frais-refuse.png) | ![Tableau de bord](docs/captures/c07-tableau-de-bord.png) |
+
+## Démarrage rapide
+
+Prérequis : Node.js 22, un compte MongoDB Atlas (ou Docker Desktop), un bucket S3 pour les reçus.
+
+```bash
+cp backend/.env.example backend/.env       # remplir : URI Atlas, JWT_SECRET, accès S3
+cp frontend/.env.example frontend/.env
+npm install && npm --prefix backend install && npm --prefix frontend install
+npm run seed                               # jeu de test (⚠ efface puis recrée les données)
+npm run dev                                # API http://localhost:3000 · front http://localhost:5173
+```
+
+Vérification : http://localhost:3000/api/health répond `{"status":"ok"}`.
+
+**⚠ Sans compte cloud** : `docker compose up -d` lance une base MongoDB (port 27018) et un stockage
+compatible S3 (port 9100). Mettre dans `backend/.env` les valeurs locales indiquées en bas de
+`backend/.env.example`, puis `npm run seed` et `npm run dev`. Sans stockage S3, tout marche sauf le scan
+d'un reçu (réponse 503).
+
+**Comptes de test** (mot de passe `gsb123`) : `bunisset@gsb.fr`, `cottet@gsb.fr`, `tusseau@gsb.fr` (visiteurs) ·
+`lacombe@gsb.fr`, `nohann@gsb.fr` (comptables).
 
 ## Architecture
 
-```
-React (5173) ──► API Express /api/v1 (3000) ──► MongoDB Atlas  +  bucket S3 privé
-   la salle          la cuisine                    le stock         les reçus
-```
-
-```
-gsb-applifrais/
-├── package.json          # scripts racine (concurrently)
-├── backend/              # l'API Express (port 3000)
-│   ├── .env              # secrets — IGNORÉ par Git
-│   ├── .env.example      # modèle committé
-│   └── src/
-│       ├── server.js     # démarrage
-│       ├── app.js        # middlewares + routes
-│       ├── seed.js       # jeu de test
-│       ├── config/       # db.js · bareme.js · s3.js · validation.js
-│       ├── models/       # visiteur · fiche · typeFrais
-│       ├── controllers/  # auth · fiches · ocr · stats
-│       ├── routes/       # index + auth + fiches + stats + referentiel
-│       ├── middlewares/  # auth (requireAuth/requireRole) · errorHandler
-│       ├── validators/   # schemas.js (Zod)
-│       ├── services/     # stockage.js (S3)
-│       └── utils/        # AppError · asyncHandler
-└── frontend/             # le front React/Vite (port 5173)
-    ├── .env              # VITE_API_URL — IGNORÉ par Git
-    └── src/
-        ├── main.jsx      # point d'entrée + routeur + garde
-        ├── services/     # api.js (appels réseau centralisés) · format.js
-        └── components/   # Login · Liste · Detail · Layout · ScanRecu · NotFound
-                          # + TableauBord · RecapTotal · AlerteCloture · Spinner
+```mermaid
+flowchart LR
+    U["Navigateur<br/>React (5173)"] -- "JSON + jeton JWT" --> A["API Express<br/>/api/v1 (3000)"]
+    A --> M[("MongoDB Atlas")]
+    A --> S[("Bucket S3 privé<br/>reçus")]
+    U -. "lien signé 5 min" .-> S
 ```
 
-## Routes de l'API
+| Couche | Technologies |
+|---|---|
+| Front | React 19, Vite 8, react-router-dom 7 |
+| API | Node 22, Express 5, Mongoose 9, Zod 4 |
+| Sécurité | bcryptjs, jsonwebtoken, helmet, cors, express-rate-limit |
+| Reçus | multer 2, tesseract.js 7 (OCR), AWS SDK v3 (S3) |
+| Base | MongoDB Atlas (MongoDB 8) |
 
-| Verbe | Route | Qui | Rôle |
-|---|---|---|---|
-| POST | `/api/v1/auth/login` | public (5 échecs / 15 min) | connexion → jeton JWT |
-| GET | `/api/v1/auth/me` | connecté | qui suis-je |
-| GET | `/api/v1/fiches` | connecté | visiteur : ses fiches · comptable : toutes · `?etat=CL` filtre par état |
-| POST | `/api/v1/fiches` | visiteur | créer la fiche d'un mois |
-| GET | `/api/v1/fiches/:id` | propriétaire ou comptable | lire une fiche |
-| PUT | `/api/v1/fiches/:id/forfait` | visiteur propriétaire, fiche CR | quantités forfaitisées |
-| POST | `/api/v1/fiches/:id/lignes` | visiteur propriétaire, fiche CR | ajouter un frais hors forfait |
-| PUT | `/api/v1/fiches/:id/cloturer` | visiteur propriétaire, fiche CR | CR → CL |
-| PUT | `/api/v1/fiches/:id/valider` | comptable, fiche CL | CL → VA (frais non refusés → VA) |
-| PUT | `/api/v1/fiches/:id/lignes/:ligneId/etat` | comptable, fiche CL | ⚠ refuser (`RE`) ou rétablir (`EA`) un frais |
-| POST | `/api/v1/fiches/:id/analyse` | visiteur propriétaire, fiche CR | OCR d'un reçu (propose, n'enregistre rien) |
-| GET | `/api/v1/fiches/:id/justificatif?cle=` | propriétaire ou comptable | lien signé S3 (5 min) |
-| GET | `/api/v1/stats/par-type` | comptable | total remboursé par type de frais |
-| GET | `/api/v1/referentiel` | connecté | ⚠ barème actif (KM, EF, NUI, REP) |
-| GET | `/api/health` | public | l'API répond |
+Le détail (arborescence, modèle de données, les 15 routes de l'API, schémas) est dans la
+[documentation technique](docs/documentation-technique.md).
 
-## Sécurité (résumé)
+## Sécurité
 
-bcrypt (coût 12) · JWT signé, 8 h · rôles et propriété vérifiés côté serveur (anti-IDOR) ·
-validation Zod des entrées (anti-injection NoSQL) · helmet, CORS en liste blanche, `X-Powered-By` coupé ·
-rate limiting sur le login · bucket S3 privé + liens signés · index unique et `$jsonSchema` dans la base.
+Mots de passe hachés avec bcrypt (coût 12) · jeton JWT signé, valable 8 h · rôles, propriétaire de la fiche et état
+vérifiés par l'API (anti-IDOR) · validation Zod de toutes les entrées (anti-injection NoSQL) · 5 échecs de connexion
+au plus par 15 min · helmet, CORS limité au front · bucket S3 privé et liens signés · index unique et `$jsonSchema`
+dans la base · aucun secret dans Git (`.env` ignoré).
+
+## Tests
+
+- `livrables/preuves/` : tests de l'API sur une vraie base (codes 200, 201, 400, 401, 403, 409, 429), OCR et liens signés, requêtes mongosh et index.
+- `livrables/postman/AppliFrais.postman_collection.json` : 16 requêtes avec tests, 16/16 avec Newman
+  (`npx newman run livrables/postman/AppliFrais.postman_collection.json`).
+- `docs/captures/` et `docs/video/` : le parcours complet dans l'interface.
