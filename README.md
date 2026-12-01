@@ -14,7 +14,7 @@ React · Express · MongoDB Atlas · S3 — projet AP2 du BTS SIO option SLAM (2
 | 📘 [Guide du visiteur](docs/guide-visiteur.md) | chaque écran du visiteur, avec captures annotées |
 | 📗 [Guide du comptable](docs/guide-comptable.md) | chaque écran du comptable, avec captures annotées |
 | 🛠️ [Documentation technique](docs/documentation-technique.md) | architecture, modèle de données, API, sécurité, installation, tests |
-| 🎬 [Vidéo de démonstration](docs/video/demo-applifrais.webm) | le parcours complet en 2 min 12, sous-titré |
+| 🎬 [Vidéo de démonstration](docs/video/demo-applifrais.mp4) | le parcours complet en 2 min 40, avec zooms, sous-titres et musique |
 
 ## Fonctionnalités
 

@@ -313,7 +313,7 @@ Mot de passe `gsb123` pour tous les comptes.
 | [`livrables/preuves/tests-ocr.txt`](../livrables/preuves/tests-ocr.txt) | OCR d'un ticket, envoi au stockage S3 et lien signé |
 | [`livrables/preuves/mongosh-livrables-2-1ter-index.txt`](../livrables/preuves/mongosh-livrables-2-1ter-index.txt) | erreurs E11000 et 121 dans mongosh, requêtes, `explain()` qui montre l'usage d'un index (IXSCAN) |
 | [`livrables/postman/AppliFrais.postman_collection.json`](../livrables/postman/AppliFrais.postman_collection.json) | collection Postman de 16 requêtes avec leurs tests, rejouable avec Newman |
-| [Guides avec captures](README.md) et [vidéo](video/demo-applifrais.webm) | le parcours complet, de bout en bout, dans l'interface |
+| [Guides avec captures](README.md) et [vidéo](video/demo-applifrais.mp4) | le parcours complet, de bout en bout, dans l'interface |
 
 Rejouer la collection Postman (API lancée et base remplie) :
 
